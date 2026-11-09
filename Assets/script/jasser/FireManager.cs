@@ -55,13 +55,20 @@ public class FireManager : MonoBehaviour
             return;
         }
 
-        float remaining = Mathf.Max(0f, timeLimit - (Time.time - startTime));
-        timerText.text = $"Temps : {remaining:0} s";
-
         float strongest = 0f;
         foreach (FireController f in fires)
             if (f != null && f.intensity > strongest) strongest = f.intensity;
         intensityBar.value = strongest;
+
+        // Le chrono ne démarre qu'au choix "Intervenir"
+        if (!timerRunning)
+        {
+            timerText.text = $"Temps : {timeLimit:0} s";
+            return;
+        }
+
+        float remaining = Mathf.Max(0f, timeLimit - (Time.time - startTime));
+        timerText.text = $"Temps : {remaining:0} s";
 
         if (remaining <= 0f) { Finish(false); return; }
 
@@ -100,19 +107,45 @@ public class FireManager : MonoBehaviour
 
         Spawn(pos);
     }
+    public event System.Action AllFiresControlled;
+    private bool timerRunning;
 
+    // Appelé par le ScenarioManager quand le joueur choisit d'intervenir
+    public void StartTimer()
+    {
+        if (timerRunning) return;
+        timerRunning = true;
+        startTime = Time.time;
+        nextSpreadCheck = startTime + spreadCheckInterval;
+    }
+
+    // Appelé par le ScenarioManager quand le joueur a évacué
+    public void ShowEvacuated()
+    {
+        if (finished) return;
+        Finish(true, "Évacuation réussie");
+    }
     private void HandleControlled(FireController fire)
     {
         fires.Remove(fire);
-        if (!finished && fires.Count == 0) Finish(true);
+        if (finished || fires.Count != 0) return;
+
+        AllFiresControlled?.Invoke();   // le scénario passe à "Finished"
+        Finish(true);
     }
 
-    private void Finish(bool success)
+    private void Finish(bool success, string customMessage = null)
     {
         finished = true;
         float elapsed = Time.time - startTime;
-        stateText.text = success ? $"Feu maîtrisé en {elapsed:0} s" : "Échec : feu non maîtrisé";
-        if (success) intensityBar.value = 0f;
+
+        if (customMessage != null) stateText.text = customMessage;
+        else stateText.text = success ? $"Feu maîtrisé en {elapsed:0} s" : "Échec : feu non maîtrisé";
+        if (success && customMessage == null) intensityBar.value = 0f;
+
+        // Bilan : erreurs au téléphone
+        EmergencyPhone phone = FindAnyObjectByType<EmergencyPhone>();
+        if (phone != null) stateText.text += $"\nErreurs au téléphone : {phone.Errors}";
 
         restartButton.gameObject.SetActive(true);
         Cursor.lockState = CursorLockMode.None;

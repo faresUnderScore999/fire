@@ -96,8 +96,22 @@ public class EmergencyPhone : MonoBehaviour
     public void Open()
     {
         if (isOpen || CallCompleted_) return;
-        isOpen = true;
 
+        // Le téléphone ne s'utilise qu'à l'étape "Call" du scénario
+        if (ScenarioManager.Instance != null &&
+            !ScenarioManager.Instance.IsState(ScenarioState.Call))
+        {
+            Debug.Log("Il faut d'abord repérer le feu et déclencher l'alarme.");
+            return;
+        }
+
+        if (player == null || panel == null)
+        {
+            Debug.LogError("[Phone] PlayerMove ou panel introuvable.");
+            return;
+        }
+
+        isOpen = true;
         player.ControlsEnabled = false;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;

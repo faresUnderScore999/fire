@@ -7,10 +7,10 @@ public class PlayerMove : MonoBehaviour
     [Header("References")]
     [SerializeField] private Transform cameraTransform;   // Main Camera, child of the Player
 
-    [Header("Movement")]
-    [SerializeField] private float moveSpeed = 2.5f;
-    [SerializeField] private float gravity = -9.81f;
-    [SerializeField] private float pushStrength = 2f;
+        [Header("Movement")]
+        [SerializeField] private float moveSpeed = 2.5f;
+        [SerializeField] private float gravity = -9.81f;
+        [SerializeField] private float pushStrength = 2f;
 
     [Header("Mouse Look")]
     [SerializeField] private float lookSensitivity = 0.1f;   // degrees per mouse pixel

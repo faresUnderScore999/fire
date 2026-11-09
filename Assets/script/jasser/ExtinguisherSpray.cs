@@ -48,6 +48,7 @@ public class ExtinguisherSpray : MonoBehaviour
     private void Update()
     {
         IsSpraying = player.ControlsEnabled
+                     && (ScenarioManager.Instance == null || ScenarioManager.Instance.CanSpray)
                      && Cursor.lockState == CursorLockMode.Locked
                      && sprayActionReference != null
                      && sprayActionReference.action.IsPressed();
