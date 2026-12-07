@@ -1,4 +1,5 @@
 using UnityEngine;
+using Unity.XR.CoreUtils;
 
 [RequireComponent(typeof(Collider))]
 public class ExitZone : MonoBehaviour
@@ -7,7 +8,9 @@ public class ExitZone : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.GetComponentInParent<PlayerMove>() == null) return;
+        bool isPlayer = other.GetComponentInParent<PlayerMove>() != null
+                     || other.GetComponentInParent<XROrigin>() != null;
+        if (!isPlayer) return;
         if (ScenarioManager.Instance != null) ScenarioManager.Instance.NotifyEvacuated();
     }
 }

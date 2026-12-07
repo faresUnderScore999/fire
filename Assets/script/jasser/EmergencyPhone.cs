@@ -49,7 +49,6 @@ public class EmergencyPhone : MonoBehaviour
     public event Action<string> WrongNumberDialed;
 
     private Interactable interactable;
-    private PlayerMove player;
     private FireManager fireManager;
     private bool isOpen;
 
@@ -58,7 +57,6 @@ public class EmergencyPhone : MonoBehaviour
         interactable = GetComponent<Interactable>();
         interactable.OnInteracted.AddListener(Open);
 
-        player = FindAnyObjectByType<PlayerMove>();
         fireManager = FindAnyObjectByType<FireManager>();
 
         // Write the labels and hook up the buttons
@@ -105,16 +103,14 @@ public class EmergencyPhone : MonoBehaviour
             return;
         }
 
-        if (player == null || panel == null)
+        if (panel == null)
         {
-            Debug.LogError("[Phone] PlayerMove ou panel introuvable.");
+            Debug.LogError("[Phone] panel introuvable.");
             return;
         }
 
         isOpen = true;
-        player.ControlsEnabled = false;
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        if (PlayerControlLock.Instance != null) PlayerControlLock.Instance.Lock();
 
         SetButtonsInteractable(true);
         ShowFeedback(question, Color.white);
@@ -129,9 +125,7 @@ public class EmergencyPhone : MonoBehaviour
 
         if (fireManager != null && fireManager.IsFinished) return;
 
-        player.ControlsEnabled = true;
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        if (PlayerControlLock.Instance != null) PlayerControlLock.Instance.Unlock();
     }
 
     private void Dial(int index)

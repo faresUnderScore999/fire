@@ -7,12 +7,8 @@ public class DecisionPanel : MonoBehaviour
     [SerializeField] private Button interveneButton;
     [SerializeField] private Button evacuateButton;
 
-    private PlayerMove player;
-
     private void Start()
     {
-        player = FindAnyObjectByType<PlayerMove>();
-
         interveneButton.onClick.AddListener(() => Choose(PlayerChoice.Intervene));
         evacuateButton.onClick.AddListener(() => Choose(PlayerChoice.Evacuate));
         panel.SetActive(false);
@@ -32,17 +28,13 @@ public class DecisionPanel : MonoBehaviour
         if (state != ScenarioState.Decision) return;
 
         panel.SetActive(true);
-        player.ControlsEnabled = false;
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        if (PlayerControlLock.Instance != null) PlayerControlLock.Instance.Lock();
     }
 
     private void Choose(PlayerChoice choice)
     {
         panel.SetActive(false);
-        player.ControlsEnabled = true;
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        if (PlayerControlLock.Instance != null) PlayerControlLock.Instance.Unlock();
 
         ScenarioManager.Instance.MakeDecision(choice);
     }

@@ -148,9 +148,7 @@ public class FireManager : MonoBehaviour
         if (phone != null) stateText.text += $"\nErreurs au téléphone : {phone.Errors}";
 
         restartButton.gameObject.SetActive(true);
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-        FindAnyObjectByType<PlayerMove>().ControlsEnabled = false;
+        if (PlayerControlLock.Instance != null) PlayerControlLock.Instance.Lock();
     }
 
     private void Restart() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
