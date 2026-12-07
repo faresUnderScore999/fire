@@ -1,0 +1,8 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement style="flex-grow: 1;">
+        <ui:Label text="Fire Truck Dispatch &amp; Safety Terminal" style="color: rgb(179, 0, 0); font-size: 16px; -unity-text-align: upper-center;"/>
+        <ui:Toggle label="Stretcher" style="white-space: normal; -unity-text-align: upper-center; padding-left: 51px;"/>
+        <ui:Toggle label="Extinguisher" style="-unity-text-align: upper-center; padding-left: 52px;"/>
+        <ui:Toggle label="Presure Hose" style="-unity-text-align: upper-center; justify-content: space-evenly; align-content: auto; margin-left: -1px; margin-right: 3px; padding-right: 12px; padding-left: 57px;"/>
+    </ui:VisualElement>
+</ui:UXML>
