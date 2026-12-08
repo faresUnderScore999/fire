@@ -4,10 +4,11 @@ using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
 /// <summary>
 /// Goupille de securite de l'extincteur (methode PASS).
-/// XRGrabInteractable separe : quand le joueur la saisit, elle est « retiree ».
+/// XRSimpleInteractable : quand le joueur selectionne la goupille, elle est « retiree ».
 /// Le VRExtinguisherSpray refuse de pulveriser tant que IsPulled est false.
+/// Pas besoin de Rigidbody.
 /// </summary>
-[RequireComponent(typeof(XRGrabInteractable))]
+[RequireComponent(typeof(XRSimpleInteractable))]
 public class ExtinguisherSafetyPin : MonoBehaviour
 {
     [Tooltip("Desactiver la goupille : IsPulled est immediatement vrai.")]
@@ -15,7 +16,7 @@ public class ExtinguisherSafetyPin : MonoBehaviour
 
     public bool IsPulled { get; private set; }
 
-    private XRGrabInteractable grab;
+    private XRSimpleInteractable interactable;
 
     private void Awake()
     {
@@ -26,20 +27,28 @@ public class ExtinguisherSafetyPin : MonoBehaviour
             return;
         }
 
-        grab = GetComponent<XRGrabInteractable>();
-        grab.selectEntered.AddListener(OnPulled);
+        interactable = GetComponent<XRSimpleInteractable>();
+        interactable.selectEntered.AddListener(OnPulled);
     }
 
     private void OnDestroy()
     {
-        if (grab != null)
-            grab.selectEntered.RemoveListener(OnPulled);
+        if (interactable != null)
+            interactable.selectEntered.RemoveListener(OnPulled);
     }
 
     private void OnPulled(SelectEnterEventArgs args)
     {
+        Pull();
+    }
+
+    /// <summary>
+    /// Retire la goupille par code (bouton manette, etc.).
+    /// </summary>
+    public void Pull()
+    {
+        if (IsPulled) return;
         IsPulled = true;
-        // Desactive la goupille : XRI la lache automatiquement
         gameObject.SetActive(false);
     }
 }

@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 5031562825711521129}
   - component: {fileID: 1798470896733730397}
   - component: {fileID: 6310517981450933749}
-  m_Layer: 9
+  m_Layer: 4
   m_Name: WaterBall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -157,3 +157,6 @@ MonoBehaviour:
   extinguishPower: 0.012
   gravityScale: 0.15
   pushMultiplier: 3
+  impactPrefab: {fileID: 0}
+  impactLifetime: 2
+  minImpactInterval: 0.15

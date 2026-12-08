@@ -1,0 +1,29 @@
+Crée un outil d'éditeur Unity pour installer des mains VR animées dans JasserScene_VR (Unity 6, XRI 3.7).
+Fichier à créer : Assets/script/jasser/Editor/VRHandsSetup.cs (EditorWindow, menu "Tools/Jasser/Setup VR Hands").
+Ne modifie aucun fichier du pack Assets/PolyOne ni des samples XRI ; crée les nouveaux assets dans Assets/prefab/Jasser.
+
+D'abord, lis le prefab "Assets/PolyOne/Free VR Hands/Prefabs/Free Pack - VR Hands ( Rigged ).prefab", son modèle et
+l'animation "Assets/PolyOne/Free VR Hands/Animation/VR Hands_Idle.anim" pour connaître les noms et chemins des os
+(main gauche, main droite, doigts et articulations). Indique-les-moi dans ta réponse.
+
+L'outil doit, avec Undo et en marquant la scène modifiée :
+1. Trouver XR Origin (XR Rig) > Camera Offset > Left Controller et Right Controller.
+2. Désactiver uniquement l'enfant qui affiche le modèle 3D de la manette (pas Near-Far Interactor, Poke Interactor,
+   Teleport Interactor). Liste dans la fenêtre les enfants trouvés pour que je puisse corriger le choix.
+3. Créer HandVisual_L et HandVisual_R (position/rotation locales nulles) sous chaque manette, y instancier le prefab
+   (instance de prefab), et désactiver la main opposée dans chaque instance.
+4. Générer Assets/prefab/Jasser/MainFermee.anim à partir des rotations de VR Hands_Idle, en ajoutant une flexion aux
+   os des doigts des deux mains (pas le poignet ni la racine). Paramètres dans la fenêtre : axe de flexion local (X/Y/Z),
+   sens (+/-), angle par articulation (défaut 70°), angle du pouce (défaut 40°).
+5. Créer Assets/prefab/Jasser/Hand_Grip_Controller.controller avec un paramètre Float "Grip" et un Blend Tree 1D par
+   défaut : VR Hands_Idle à 0, MainFermee à 1. L'assigner aux Animator des deux instances, Apply Root Motion décoché.
+6. Ajouter ControllerHandAnimator sur HandVisual_L et HandVisual_R : Hand Animator = l'Animator de l'instance,
+   Grip Value = les InputActionReference "XRI Left Interaction/Select Value" et "XRI Right Interaction/Select Value"
+   trouvées dans l'asset XRI Default Input Actions des Starter Assets, Damp Time 0.08.
+7. Exposer dans la fenêtre un offset de position et de rotation pour la main gauche et la main droite (appliqué à la
+   racine de chaque instance), et un bouton "Appliquer / Reconstruire" que je peux relancer après ajustement
+   (sans créer de doublons).
+8. Afficher un résumé dans la Console.
+
+N'exécute pas Unity. Vérifie que le code compile avec les API Unity 6 (UnityEditor.Animations.AnimatorController,
+BlendTree, AnimationUtility). Fais un commit "VR: outil d'installation des mains animees".

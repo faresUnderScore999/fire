@@ -1,5 +1,7 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.XR;
+using InputDevice = UnityEngine.XR.InputDevice;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
@@ -39,6 +41,8 @@ public class VRExtinguisherSpray : MonoBehaviour
     private XRNode holdingNode;
     private float nextShot;
 
+    private InputAction pinPullAction;
+
     private void Awake()
     {
         grab = GetComponent<XRGrabInteractable>();
@@ -46,15 +50,41 @@ public class VRExtinguisherSpray : MonoBehaviour
         grab.selectExited.AddListener(OnReleased);
         grab.activated.AddListener(OnActivated);
         grab.deactivated.AddListener(OnDeactivated);
+
+        pinPullAction = new InputAction("PinPull", InputActionType.Button);
+        pinPullAction.AddBinding("<XRController>{RightHand}/primaryButton");
+        pinPullAction.AddBinding("<XRController>{LeftHand}/primaryButton");
+        pinPullAction.performed += OnPinPullPressed;
+    }
+
+    private void OnEnable()
+    {
+        pinPullAction?.Enable();
+    }
+
+    private void OnDisable()
+    {
+        pinPullAction?.Disable();
     }
 
     private void OnDestroy()
     {
+        if (pinPullAction != null)
+        {
+            pinPullAction.performed -= OnPinPullPressed;
+            pinPullAction.Dispose();
+        }
         if (grab == null) return;
         grab.selectEntered.RemoveListener(OnGrabbed);
         grab.selectExited.RemoveListener(OnReleased);
         grab.activated.RemoveListener(OnActivated);
         grab.deactivated.RemoveListener(OnDeactivated);
+    }
+
+    private void OnPinPullPressed(InputAction.CallbackContext ctx)
+    {
+        if (isHeld && safetyPin != null && !safetyPin.IsPulled)
+            safetyPin.Pull();
     }
 
     private void OnGrabbed(SelectEnterEventArgs args)
