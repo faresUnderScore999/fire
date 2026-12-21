@@ -8600,6 +8600,7 @@ MonoBehaviour:
   m_InteractionManager: {fileID: 0}
   m_Colliders:
   - {fileID: 1302549079}
+  - {fileID: 1302549077}
   m_InteractionLayers:
     m_Bits: 2
   m_DistanceCalculationMode: 1
