@@ -6,10 +6,11 @@ using UnityEngine.InputSystem;
 /// Lit l'action Input System « Select Value » et pilote le float « Grip »
 /// de l'Animator avec un lissage de 0.08 s (blend tree MainOuverte/MainFermee).
 /// A placer sur le HandVisual_L / HandVisual_R de chaque controleur.
+/// L'Animator peut etre sur ce GameObject ou sur un enfant (instance du modele de main).
 /// </summary>
-[RequireComponent(typeof(Animator))]
 public class ControllerHandAnimator : MonoBehaviour
 {
+    [SerializeField] private Animator handAnimator;
     [SerializeField] private InputActionReference selectValueAction;
     [SerializeField] private float dampTime = 0.08f;
 
@@ -18,7 +19,7 @@ public class ControllerHandAnimator : MonoBehaviour
 
     private void Awake()
     {
-        animator = GetComponent<Animator>();
+        animator = handAnimator != null ? handAnimator : GetComponentInChildren<Animator>();
     }
 
     private void OnEnable()
