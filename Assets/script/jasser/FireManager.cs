@@ -4,6 +4,9 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+#if UNITY_EDITOR
+using UnityEditor.SceneManagement;
+#endif
 
 public class FireManager : MonoBehaviour
 {
@@ -15,6 +18,14 @@ public class FireManager : MonoBehaviour
     [SerializeField] private TMP_Text stateText;
     [SerializeField] private TMP_Text timerText;
     [SerializeField] private Button restartButton;
+
+    [Header("Ecran de fin (optionnel, VR)")]
+    [Tooltip("Panneau de bilan. Vide = ancien affichage dans le texte d'etat (scene desktop).")]
+    [SerializeField] private GameObject endPanel;
+    [SerializeField] private TMP_Text endTitleText;
+    [SerializeField] private TMP_Text endRecapText;
+    [SerializeField] private Color successColor = new Color(0.45f, 0.9f, 0.5f);
+    [SerializeField] private Color failColor = new Color(1f, 0.45f, 0.4f);
 
     [Header("Rules")]
     [SerializeField] private float timeLimit = 60f;
@@ -35,6 +46,7 @@ public class FireManager : MonoBehaviour
 
         restartButton.gameObject.SetActive(false);
         restartButton.onClick.AddListener(Restart);
+        if (endPanel != null) endPanel.SetActive(false);
 
         GameObject[] spawnPoints = GameObject.FindGameObjectsWithTag("FireSpawn");
         if (spawnPoints.Length == 0)
@@ -139,17 +151,74 @@ public class FireManager : MonoBehaviour
         finished = true;
         float elapsed = Time.time - startTime;
 
-        if (customMessage != null) stateText.text = customMessage;
-        else stateText.text = success ? $"Feu maîtrisé en {elapsed:0} s" : "Échec : feu non maîtrisé";
+        string title;
+        if (customMessage != null) title = customMessage;
+        else title = success ? $"Feu maîtrisé en {elapsed:0} s" : "Échec : feu non maîtrisé";
         if (success && customMessage == null) intensityBar.value = 0f;
 
-        // Bilan : erreurs au téléphone
         EmergencyPhone phone = FindAnyObjectByType<EmergencyPhone>();
-        if (phone != null) stateText.text += $"\nErreurs au téléphone : {phone.Errors}";
+        int phoneErrors = phone != null ? phone.Errors : 0;
+
+        if (endPanel != null)
+        {
+            // Bilan detaille dans le panneau de fin (VR)
+            stateText.text = title;
+            if (endTitleText != null)
+            {
+                endTitleText.text = title;
+                endTitleText.color = success ? successColor : failColor;
+            }
+            if (endRecapText != null) endRecapText.text = BuildRecap(success, customMessage != null, elapsed, phoneErrors);
+            endPanel.SetActive(true);
+        }
+        else
+        {
+            // Ancien affichage (scene desktop)
+            stateText.text = title + $"\nErreurs au téléphone : {phoneErrors}";
+        }
 
         restartButton.gameObject.SetActive(true);
         if (PlayerControlLock.Instance != null) PlayerControlLock.Instance.Lock();
     }
 
-    private void Restart() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    private string BuildRecap(bool success, bool evacuated, float elapsed, int phoneErrors)
+    {
+        var sb = new System.Text.StringBuilder();
+        ScenarioManager scenario = ScenarioManager.Instance;
+
+        string choice = scenario == null ? "-" :
+            scenario.Choice == PlayerChoice.Intervene ? "Intervenir avec l’extincteur" :
+            scenario.Choice == PlayerChoice.Evacuate ? "Évacuer" : "Aucun";
+        sb.AppendLine($"Décision : <b>{choice}</b>");
+
+        if (!evacuated)
+            sb.AppendLine(success ? $"Temps d’extinction : <b>{elapsed:0} s</b> / {timeLimit:0} s"
+                                  : $"Temps écoulé : <b>{timeLimit:0} s</b>");
+
+        string phoneLine = phoneErrors == 0 ? "aucune erreur" : phoneErrors == 1 ? "1 mauvais numéro" : $"{phoneErrors} mauvais numéros";
+        sb.AppendLine($"Appel des secours (198) : <b>{phoneLine}</b>");
+
+        if (scenario != null)
+        {
+            int done = Mathf.Clamp((int)scenario.Current, 0, (int)ScenarioState.Finished);
+            sb.AppendLine($"Étapes validées : <b>{done} / {(int)ScenarioState.Finished}</b>");
+        }
+        return sb.ToString().TrimEnd();
+    }
+
+    private void Restart()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.buildIndex >= 0)
+        {
+            SceneManager.LoadScene(scene.buildIndex);
+            return;
+        }
+#if UNITY_EDITOR
+        // Scene absente des Build Settings : rechargement par son chemin (Editeur uniquement)
+        EditorSceneManager.LoadSceneInPlayMode(scene.path, new LoadSceneParameters(LoadSceneMode.Single));
+#else
+        Debug.LogError($"[FireManager] La scene {scene.name} doit etre ajoutee aux Build Settings pour Rejouer.");
+#endif
+    }
 }
