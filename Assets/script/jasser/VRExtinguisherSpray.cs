@@ -82,6 +82,14 @@ public class VRExtinguisherSpray : MonoBehaviour
         pinPullAction.AddBinding("<XRController>{RightHand}/primaryButton");
         pinPullAction.AddBinding("<XRController>{LeftHand}/primaryButton");
         pinPullAction.performed += OnPinPullPressed;
+
+        // Le jet ne doit couler que pendant la pulverisation, quel que soit le reglage du prefab
+        if (waterStream != null)
+        {
+            ParticleSystem.MainModule main = waterStream.main;
+            main.playOnAwake = false;
+            waterStream.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
     }
 
     private void OnEnable()
@@ -249,7 +257,12 @@ public class VRExtinguisherSpray : MonoBehaviour
             splash.transform.SetPositionAndRotation(point + normal * 0.02f, Quaternion.LookRotation(normal));
             splashBudget += splashPerSecond * Time.deltaTime;
             int count = (int)splashBudget;
-            if (count > 0) { splash.Emit(count); splashBudget -= count; }
+            if (count > 0)
+            {
+                if (!splash.isPlaying) splash.Play(false);
+                splash.Emit(count);
+                splashBudget -= count;
+            }
         }
         if (impactPrefab == null || Time.time < nextImpact) return;
         nextImpact = Time.time + impactInterval;
