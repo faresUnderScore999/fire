@@ -6587,9 +6587,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2010469368}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 150, y: -125}
   m_SizeDelta: {x: 300, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &889462435
@@ -8271,7 +8271,8 @@ Transform:
   m_LocalPosition: {x: 0.056499958, y: -0.12199998, z: -0.003000021}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 1355552624}
   m_Father: {fileID: 1302549074}
   m_LocalEulerAnglesHint: {x: 0, y: 88.676, z: 0}
 --- !u!1 &1172404885
@@ -9437,6 +9438,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d558c386bc784cd2a76c5e313666920, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VRExtinguisherSpray
+  waterStream: {fileID: 1355552625}
+  extinguishRate: 0.22
+  streamRange: 5
+  castRadius: 0.15
+  castSegments: 10
+  pushForce: 4
+  splash: {fileID: 1355552626}
+  splashPerSecond: 150
+  impactPrefab: {fileID: 0}
+  impactInterval: 0.25
+  impactLifetime: 1.5
   waterPrefab: {fileID: 1798470896733730397, guid: 5887e7070256a45128eec88a1cbe4d2d, type: 3}
   nozzle: {fileID: 1163246768}
   sprayVfx: {fileID: 0}
@@ -11902,6 +11914,78 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967295
   m_RaycastTriggerInteraction: 1
+--- !u!1001 &1355552623
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1163246768}
+    m_Modifications:
+    - target: {fileID: 2878998811479391675, guid: 35052be79747343d5a011892d16d5e85, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2878998811479391675, guid: 35052be79747343d5a011892d16d5e85, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2878998811479391675, guid: 35052be79747343d5a011892d16d5e85, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2878998811479391675, guid: 35052be79747343d5a011892d16d5e85, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2878998811479391675, guid: 35052be79747343d5a011892d16d5e85, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2878998811479391675, guid: 35052be79747343d5a011892d16d5e85, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2878998811479391675, guid: 35052be79747343d5a011892d16d5e85, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2878998811479391675, guid: 35052be79747343d5a011892d16d5e85, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2878998811479391675, guid: 35052be79747343d5a011892d16d5e85, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2878998811479391675, guid: 35052be79747343d5a011892d16d5e85, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6165145017436407316, guid: 35052be79747343d5a011892d16d5e85, type: 3}
+      propertyPath: m_Name
+      value: JetEau
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 35052be79747343d5a011892d16d5e85, type: 3}
+--- !u!4 &1355552624 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2878998811479391675, guid: 35052be79747343d5a011892d16d5e85, type: 3}
+  m_PrefabInstance: {fileID: 1355552623}
+  m_PrefabAsset: {fileID: 0}
+--- !u!198 &1355552625 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 8780158142992481222, guid: 35052be79747343d5a011892d16d5e85, type: 3}
+  m_PrefabInstance: {fileID: 1355552623}
+  m_PrefabAsset: {fileID: 0}
+--- !u!198 &1355552626 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 4874450009461894262, guid: 35052be79747343d5a011892d16d5e85, type: 3}
+  m_PrefabInstance: {fileID: 1355552623}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1360037487
 GameObject:
   m_ObjectHideFlags: 0
@@ -12880,9 +12964,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2010469368}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 150, y: -175}
   m_SizeDelta: {x: 300, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1514704604
@@ -13560,9 +13644,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2010469368}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 150, y: -225}
   m_SizeDelta: {x: 300, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1 &1654115289
@@ -13597,9 +13681,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2010469368}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 150, y: -25}
   m_SizeDelta: {x: 300, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1654115291
@@ -13734,9 +13818,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 2010469368}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 150, y: -75}
   m_SizeDelta: {x: 300, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1663936315
